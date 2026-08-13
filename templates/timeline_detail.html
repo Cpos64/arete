@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ entry_date }} · Arete{% endblock %}
+{% block content %}
+
+<a class="back-link" href="/timeline">← Timeline</a>
+<div class="eyebrow">{{ entry_date }}</div>
+
+{% if morning and evening %}
+  <h1 class="page-title display">Journal entry</h1>
+
+  {% if evening.day_summary %}
+  <p class="journal-quote">“{{ evening.day_summary }}”</p>
+  {% endif %}
+
+  <div class="journal-body">
+    {% if morning.virtue_focus %}
+    <p><strong>Focus:</strong> {{ morning.virtue_focus | join(', ') }}</p>
+    {% endif %}
+    {% if morning.meditation %}
+    <p><strong>Meditated on:</strong> {{ morning.meditation }}</p>
+    {% endif %}
+    {% if morning.improve_today %}
+    <p><strong>Aiming to improve:</strong> {{ morning.improve_today }}</p>
+    {% endif %}
+
+    {% if evening.virtue_ratings %}
+    <div class="virtue-ratings-recap">
+      {% for name, score in evening.virtue_ratings.items() %}
+        <div class="vr-row"><span class="vname">{{ name }}</span><span class="vscore">{{ score }}/5</span></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <p><strong>Overall:</strong> {{ evening.day_quality or '—' }} day</p>
+
+    {% if evening.errors_made %}
+    <p><strong>Errors:</strong> {{ evening.errors_made | join(', ') }}</p>
+    {% endif %}
+    {% if evening.lesson_learned %}
+    <p><strong>Lesson:</strong> {{ evening.lesson_learned }}</p>
+    {% endif %}
+  </div>
+
+  <div class="journal-actions">
+    <a class="btn ghost" href="/entry/morning?date={{ entry_date }}">Edit morning</a>
+    <a class="btn ghost" href="/entry/evening?date={{ entry_date }}">Edit evening</a>
+  </div>
+
+{% else %}
+  <h1 class="page-title display">Day detail</h1>
+
+  <div class="detail-grid">
+    <div class="detail-card am">
+      <h3>☀ Morning Focus</h3>
+      {% if morning %}
+        <div class="detail-row"><div class="k">Virtue focus</div><div class="v">{{ morning.virtue_focus | join(', ') if morning.virtue_focus else '—' }}</div></div>
+        <div class="detail-row"><div class="k">Meditation</div><div class="v">{{ morning.meditation or '—' }}</div></div>
+        <div class="detail-row"><div class="k">To improve</div><div class="v">{{ morning.improve_today or '—' }}</div></div>
+        <a class="btn ghost" href="/entry/morning?date={{ entry_date }}">Edit</a>
+      {% else %}
+        <div class="detail-empty">Not recorded</div>
+        <a class="btn ghost" href="/entry/morning?date={{ entry_date }}">Add</a>
+      {% endif %}
+    </div>
+
+    <div class="detail-card pm">
+      <h3>☾ Evening Reflection</h3>
+      {% if evening %}
+        <div class="detail-row"><div class="k">Overall</div><div class="v">{{ evening.day_quality or '—' }}</div></div>
+        <div class="detail-row"><div class="k">Errors</div><div class="v">{{ evening.errors_made | join(', ') if evening.errors_made else '—' }}</div></div>
+        <div class="detail-row"><div class="k">Lesson</div><div class="v">{{ evening.lesson_learned or '—' }}</div></div>
+        <div class="detail-row"><div class="k">Summary</div><div class="v">{{ evening.day_summary or '—' }}</div></div>
+        <a class="btn ghost" href="/entry/evening?date={{ entry_date }}">Edit</a>
+      {% else %}
+        <div class="detail-empty">Not recorded</div>
+        <a class="btn ghost" href="/entry/evening?date={{ entry_date }}">Add</a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

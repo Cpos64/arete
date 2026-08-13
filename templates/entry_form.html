@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.title }} · Arete{% endblock %}
+{% block content %}
+
+<div class="eyebrow">{{ entry_date }}</div>
+<h1 class="page-title display">{{ meta.title }}</h1>
+
+{% if context_recap %}
+<div class="recap-box">
+  <strong>This morning</strong>
+  {{ context_recap.virtue_focus | join(', ') if context_recap.virtue_focus else '—' }}{% if context_recap.meditation %} · {{ context_recap.meditation }}{% endif %}
+</div>
+{% endif %}
+
+<form method="post" action="/entry/{{ session }}">
+  <input type="hidden" name="entry_date" value="{{ entry_date }}">
+
+  {% for prompt in meta.prompts %}
+    {% set val = existing.get(prompt.key) %}
+    <div class="field"
+         data-field="{{ prompt.type }}"
+         data-key="{{ prompt.key }}"
+         data-accent="{{ meta.accent }}"
+         {% if prompt.type in ('chips', 'multi_choice') %}data-max="{{ prompt.max_items }}"{% endif %}
+         {% if prompt.type in ('scale', 'virtue_scale') %}data-max="{{ prompt.max }}"{% endif %}>
+      <div class="q">{{ prompt.question }}</div>
+      {% if prompt.hint %}<div class="hint">{{ prompt.hint }}</div>{% endif %}
+
+      {% if prompt.type == 'chips' %}
+        <div class="chip-input-row">
+          <input type="text" class="chip-text-input" placeholder="Add and press Enter">
+        </div>
+        <div class="chip-row" data-chip-list></div>
+        <input type="hidden" name="{{ prompt.key }}" data-chip-hidden data-initial='{{ (val or []) | tojson }}'>
+      {% elif prompt.type == 'short_text' %}
+        <input type="text" name="{{ prompt.key }}" value="{{ val or '' }}">
+      {% elif prompt.type == 'text' %}
+        <textarea name="{{ prompt.key }}">{{ val or '' }}</textarea>
+      {% elif prompt.type == 'scale' %}
+        <div class="scale-row" data-scale-list></div>
+        <input type="hidden" name="{{ prompt.key }}" data-scale-hidden data-initial="{{ val or '' }}">
+      {% elif prompt.type == 'choice' %}
+        <div class="choice-row">
+          {% for opt in prompt.options %}
+            <div class="choice-opt" data-value="{{ opt }}">{{ opt }}</div>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="{{ prompt.key }}" data-choice-hidden data-initial="{{ val or '' }}">
+      {% elif prompt.type == 'multi_choice' %}
+        {% if prompt.options %}
+          <div class="choice-row" data-multi-list>
+            {% for opt in prompt.options %}
+              <div class="choice-opt" data-value="{{ opt }}">{{ opt }}</div>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="{{ prompt.key }}" data-multi-hidden data-initial='{{ (val or []) | tojson }}'>
+        {% else %}
+          <div class="detail-empty">No virtues yet — <a href="/virtues">add some</a> to choose a focus.</div>
+        {% endif %}
+      {% elif prompt.type == 'virtue_scale' %}
+        {% if prompt.virtues %}
+          <div class="virtue-scale-list" data-virtue-scale-list></div>
+          <input type="hidden" name="{{ prompt.key }}" data-virtue-scale-hidden
+                 data-virtues='{{ prompt.virtues | tojson }}'
+                 data-initial='{{ (val or {}) | tojson }}'>
+        {% else %}
+          <div class="detail-empty">No virtues to rate — <a href="/virtues">add some</a> first.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <div class="submit-row">
+    <button class="btn {{ meta.accent }}" type="submit" style="border:none; font-family:inherit; cursor:pointer;">{{ meta.cta }} →</button>
+  </div>
+</form>
+
+{% endblock %}

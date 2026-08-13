@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Goals · Arete{% endblock %}
+{% block content %}
+
+<div class="eyebrow">Ongoing</div>
+<h1 class="page-title display">Goals</h1>
+<p class="subtle">Things you're working toward, with a deadline to hold you to it.</p>
+
+<form class="goal-add-form" method="post" action="/goals">
+  <input type="text" name="title" placeholder="New goal…" required>
+  <input type="date" name="deadline_date">
+  <select name="timeframe_label">
+    <option value="">No label</option>
+    <option value="This Week">This Week</option>
+    <option value="This Month">This Month</option>
+    <option value="This Quarter">This Quarter</option>
+    <option value="Someday">Someday</option>
+  </select>
+  <button class="btn am" type="submit" style="border:none; font-family:inherit; cursor:pointer;">Add</button>
+</form>
+
+{% if not goals %}
+  <div class="empty-state">No goals yet — add one above.</div>
+{% else %}
+  <div class="goal-list">
+    {% for g in goals %}
+      {% set overdue = g.deadline_date and g.deadline_date < today_str and g.status != 'done' %}
+      <div class="goal-item {{ 'done' if g.status == 'done' else '' }} {{ 'overdue' if overdue else '' }}">
+        <div class="goal-main">
+          <div class="goal-title">{{ g.title }}</div>
+          <div class="goal-meta">
+            {% if g.deadline_date %}<span class="goal-tag {{ 'overdue' if overdue else '' }}">{{ 'Overdue · ' if overdue else '' }}{{ g.deadline_date }}</span>{% endif %}
+            {% if g.timeframe_label %}<span class="goal-tag">{{ g.timeframe_label }}</span>{% endif %}
+          </div>
+        </div>
+        <form method="post" action="/goals/{{ g.id }}/status" class="goal-status-form">
+          <div class="field" data-field="choice" data-key="status" data-accent="pm" data-autosubmit>
+            <div class="choice-row small">
+              {% for opt, label in [('not_started', 'Not started'), ('in_progress', 'In progress'), ('done', 'Done')] %}
+                <div class="choice-opt" data-value="{{ opt }}">{{ label }}</div>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="status" data-choice-hidden data-initial="{{ g.status }}">
+          </div>
+        </form>
+        <form method="post" action="/goals/{{ g.id }}/delete" class="goal-delete-form">
+          <button class="btn ghost" type="submit" style="border:none; font-family:inherit; cursor:pointer;">×</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

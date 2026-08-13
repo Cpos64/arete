@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Timeline · Arete{% endblock %}
+{% block content %}
+
+<div class="eyebrow">History</div>
+<h1 class="page-title display">Timeline</h1>
+<p class="subtle">Filled dots are completed sessions. A hollow dot means it was skipped.</p>
+
+{% if not days %}
+  <div class="empty-state">No entries yet — <a href="/entry/morning">start this morning</a>.</div>
+{% else %}
+  {% for day in days %}
+    <div class="tl-item">
+      <div class="tl-marks">
+        <div class="tl-dot am {{ 'on' if day.morning else 'off' }}"></div>
+        <div class="tl-line"></div>
+        <div class="tl-dot pm {{ 'on' if day.evening else 'off' }}"></div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-date"><a href="/timeline/{{ day.date }}">{{ day.date }}</a></div>
+        <div class="tl-snip">
+          {% if day.evening and day.evening.day_summary %}“{{ day.evening.day_summary }}”
+          {% elif day.morning and day.morning.virtue_focus %}{{ day.morning.virtue_focus | join(', ') }}
+          {% else %}—{% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% endblock %}

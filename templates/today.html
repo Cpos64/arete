@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Today · Arete{% endblock %}
+{% block content %}
+
+<div class="today-head">
+  <div>
+    <div class="eyebrow">{{ today_str }}</div>
+    <h1 class="page-title display">{{ today_label }}</h1>
+  </div>
+  <div class="streak-pill"><span class="mini-dial"></span>{{ streak }}-day arc</div>
+</div>
+
+<div class="dial-wrap" id="dialWrap">
+  <a class="dial-half am" href="/entry/morning" aria-label="Morning Focus entry"></a>
+  <a class="dial-half pm" href="/entry/evening" aria-label="Evening Reflection entry"></a>
+</div>
+
+<div class="dial-panel" id="dialPanel" data-default="{{ default_side }}">
+
+  <div class="panel-content" data-panel="am">
+    <div class="row-top">
+      <span class="label">☀ Morning Focus</span>
+      <span class="status">{{ 'DONE' if morning else 'NOT STARTED' }}</span>
+    </div>
+    {% if morning %}
+      <div class="preview">
+        {{ morning.virtue_focus | join(', ') if morning.virtue_focus else '—' }}
+        {% if morning.improve_today %} · improve: {{ morning.improve_today }}{% endif %}
+      </div>
+      <a class="btn ghost" href="/entry/morning">Edit</a>
+    {% else %}
+      <a class="btn am" href="/entry/morning">Set my focus →</a>
+    {% endif %}
+  </div>
+
+  <div class="panel-content" data-panel="pm">
+    <div class="row-top">
+      <span class="label">☾ Evening Reflection</span>
+      <span class="status">{{ 'DONE' if evening else 'NOT STARTED' }}</span>
+    </div>
+    {% if evening %}
+      <div class="preview">
+        {{ evening.day_quality or '—' }}
+        {% if evening.day_summary %} · “{{ evening.day_summary }}”{% endif %}
+      </div>
+      <a class="btn ghost" href="/entry/evening">Edit</a>
+    {% elif now_str < cfg.evening_time %}
+      <div class="gate-note">Opens at {{ cfg.evening_time }} · <a href="/entry/evening">start early</a></div>
+    {% else %}
+      <a class="btn pm" href="/entry/evening">Close the day →</a>
+    {% endif %}
+  </div>
+
+</div>
+
+{% if morning and evening %}
+<a class="journal-link" href="/timeline/{{ today_str }}">Read today's journal entry →</a>
+{% endif %}
+
+<div class="week-strip">
+  {% for d in week_strip %}
+    <div class="day-dot">
+      <div class="marks">
+        <span class="am {{ 'on' if d.am else 'off' }}"></span>
+        <span class="pm {{ 'on' if d.pm else 'off' }}"></span>
+      </div>
+      <div class="lbl">{{ d.date[8:10] }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

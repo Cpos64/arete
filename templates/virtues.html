@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Virtues · Arete{% endblock %}
+{% block content %}
+
+<div class="eyebrow">Catalog</div>
+<h1 class="page-title display">Virtues</h1>
+<p class="subtle">The virtues you can choose from each morning. Add your own, or remove ones you don't need.</p>
+
+<form class="chip-input-row" method="post" action="/virtues">
+  <input type="text" name="name" class="chip-text-input" placeholder="Add a virtue…" required>
+  <button class="btn am" type="submit" style="border:none; font-family:inherit; cursor:pointer;">Add</button>
+</form>
+
+{% if not virtues %}
+  <div class="empty-state">No virtues yet — add one above.</div>
+{% else %}
+  <div class="chip-row" style="margin-top: 18px;">
+    {% for v in virtues %}
+      <form method="post" action="/virtues/{{ v.id }}/archive" style="display:inline;">
+        <button class="chip am-sel" type="submit" style="border:none; font-family:inherit; cursor:pointer;">
+          {{ v.name }} <span class="x">×</span>
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}
